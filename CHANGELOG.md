@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5
+
+- 换数据源：OpenCode 把每模型月度额度从文档表格挪进了模型接口
+  `https://opencode.ai/inference/go/v1/models`（字段 `go.monthly_usage`）。文档解析返回
+  `parse`、`plans: null`，导致额度标签和颜色全部消失。现在先读接口，接口失败才回落文档解析。
+- 顺带修掉快照过期：35 个模型里曾有一半以上与线上不一致（如 GLM-5.3 记录为 $15，实际 $200），
+  新增的价格档位 $10–$400 共 19 个值都补齐了配色。
+
 ## 0.1.4
 
 - 修复 `test/manifest.mjs` 里「`files` 必须包含 test」的旧断言：测试仍留在仓库，但不再随包分发；同时补上图标与 `locale/*.json` 的 manifest 断言。

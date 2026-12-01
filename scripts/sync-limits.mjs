@@ -20,8 +20,7 @@ import {
   DEFAULT_PLAN,
   PLAN_LABELS,
   PLAN_ORDER,
-  mapLimits,
-  parseMonthlyLimits,
+  collectLimits,
 } from "../limits.js";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -86,22 +85,16 @@ function stableBlock(block) {
   return block.replace(/(?:"generatedAt"|generatedAt)\s*:\s*"[^"]*"/, '"generatedAt": "<ignored>"');
 }
 
-async function fetchText(url) {
-  let lastError;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      const response = await fetch(url, {
-        headers: { Accept: "text/plain, application/json, */*", "User-Agent": "dsh-go-model-limits-sync" },
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!response.ok) throw new Error(`${url} → HTTP ${response.status}`);
-      return await response.text();
-    } catch (error) {
-      lastError = error;
-      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 800));
+
+/** 离线测试用：按 URL 返回 fixture。 */
+function fixtureFetch(markdown, models) {
+  const modelsBody = JSON.stringify({ data: models });
+  return async (url) => {
+    if (String(url).includes("/models")) {
+      return { ok: true, status: 200, text: async () => modelsBody };
     }
-  }
-  throw lastError;
+    return { ok: true, status: 200, text: async () => markdown };
+  };
 }
 
 async function main() {
@@ -112,18 +105,19 @@ async function main() {
     markdown = readFileSync(FIXTURE_MD, "utf8");
     models = JSON.parse(readFileSync(FIXTURE_MODELS, "utf8")).data;
   } else {
-    markdown = await fetchText(DOCS_URL);
-    models = JSON.parse(await fetchText(MODELS_URL)).data;
+    markdown = "";
+    models = [];
   }
-  const parsed = parseMonthlyLimits(markdown);
-  const mapped = mapLimits(parsed, models);
+  const collected = await collectLimits({
+    modelsUrl: args.has("--fixture") ? undefined : MODELS_URL,
+    docsUrl: args.has("--fixture") ? undefined : DOCS_URL,
+    fetchImpl: args.has("--fixture") ? fixtureFetch(markdown, models) : fetch,
+  });
+  if (collected.plans === null) {
+    throw new Error(`抓取额度失败：${collected.error}`);
+  }
+  const mapped = { plans: collected.plans };
   const block = renderDataBlock(mapped, { generatedAt: new Date().toISOString() });
-  if (mapped.unmatchedDocs.length > 0) {
-    console.warn(`warn: 文档里有 ${mapped.unmatchedDocs.length} 个名称在当前 Go 模型列表中不存在：${mapped.unmatchedDocs.join(", ")}`);
-  }
-  if (mapped.unmatchedModels.length > 0) {
-    console.warn(`warn: 当前列表里有 ${mapped.unmatchedModels.length} 个模型没有文档额度：${mapped.unmatchedModels.join(", ")}`);
-  }
   const source = readFileSync(CLIENT, "utf8");
   if (args.has("--check")) {
     const current = source.match(/^[ \t]*\/\/ >>> generated:limits[\s\S]*?^[ \t]*\/\/ <<< generated:limits/m)?.[0];

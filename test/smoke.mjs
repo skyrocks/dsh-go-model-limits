@@ -7,6 +7,7 @@ import vm from "node:vm";
 
 import {
   collectLimits,
+  parseModelsUsage,
   mapLimits,
   normalizeName,
   parseMonthlyLimits,
@@ -190,12 +191,13 @@ test("GO 模型行显示月度额度；非 GO / trigger / 未知模型不显示"
   assert.match(tag.props.title, /Go Plus：\$200/);
   assert.match(tag.props.title, /Go Teams：\$105/);
 
+  // $15：用户指定的红色。
   const cheap = render({
     provider: go,
-    model: { id: "glm-5.3", name: "GLM-5.3" },
+    model: { id: "qwen4-max", name: "Qwen4 Max" },
     placement: "option",
   });
-  assert.equal(textOf(cheap), "GLM-5.3 $15/月");
+  assert.equal(textOf(cheap), "Qwen4 Max $15/月");
   assert.equal(find(cheap, "dsh-gml-limit").props.style["--dsh-gml-c-light"], "#d1242f");
 
   const mid = render({
@@ -212,7 +214,8 @@ test("GO 模型行显示月度额度；非 GO / trigger / 未知模型不显示"
     model: { id: "minimax-m3.1-flash", name: "MiniMax M3.1 Flash" },
     placement: "option",
   });
-  assert.equal(find(twenty, "dsh-gml-limit").props.style["--dsh-gml-c-light"], "#c2410c");
+  assert.equal(textOf(twenty), "MiniMax M3.1 Flash $20/月");
+  assert.equal(find(twenty, "dsh-gml-limit").props.style["--dsh-gml-c-light"], "#0f766e");
   assert.notEqual(
     find(twenty, "dsh-gml-limit").props.style["--dsh-gml-c-light"],
     find(cheap, "dsh-gml-limit").props.style["--dsh-gml-c-light"],
@@ -227,6 +230,19 @@ test("GO 模型行显示月度额度；非 GO / trigger / 未知模型不显示"
   const thirtyColor = find(thirty, "dsh-gml-limit").props.style["--dsh-gml-c-light"];
   assert.equal(thirtyColor, "#a21caf");
   assert.notEqual(thirtyColor, find(mid, "dsh-gml-limit").props.style["--dsh-gml-c-light"]);
+
+  // $200：模型接口里最贵的一档，快照与线上都在。
+  const top = render({
+    provider: go,
+    model: { id: "glm-5.3", name: "GLM-5.3" },
+    placement: "option",
+  });
+  assert.equal(textOf(top), "GLM-5.3 $200/月");
+  assert.equal(find(top, "dsh-gml-limit").props.style["--dsh-gml-c-light"], "#7c2d12");
+  assert.notEqual(
+    find(top, "dsh-gml-limit").props.style["--dsh-gml-c-light"],
+    thirtyColor,
+  );
 
   const free = render({
     provider: go,
@@ -327,16 +343,43 @@ await (async () => {
 // Host collect：成功/网络失败/HTTP 失败/文档结构变化，都要返回可判定的结果。
 await (async () => {
   const models = [{ id: "deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash" }];
+  const apiBody = JSON.stringify({
+    data: [
+      { id: "deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", go: { monthly_usage: { go: 100, "go-plus": 200, "go-teams": 105 } } },
+      { id: "beam-free", name: "Beam Free", go: { monthly_usage: null } },
+    ],
+  });
   const ok = await collectLimits({
+    modelsUrl: "models",
     docsUrl: "docs",
     models,
     now: () => 1,
-    fetchImpl: async () => ({ ok: true, text: async () => markdown }),
+    fetchImpl: async (url) =>
+      String(url).includes("models")
+        ? { ok: true, text: async () => apiBody }
+        : { ok: true, text: async () => markdown },
   });
   assert.equal(ok.error, null);
+  assert.equal(ok.source, "models");
   assert.deepEqual(ok.plans.go.byId["deepseek-v4.1-flash"], { usd: 100 });
+  assert.deepEqual(ok.plans.go.byId["beam-free"], { unlimited: true });
+
+  // 接口不可用时回落到文档解析。
+  const fallback = await collectLimits({
+    modelsUrl: "models",
+    docsUrl: "docs",
+    models,
+    now: () => 1,
+    fetchImpl: async (url) =>
+      String(url).includes("models")
+        ? { ok: false, status: 500 }
+        : { ok: true, text: async () => markdown },
+  });
+  assert.equal(fallback.error, null);
+  assert.equal(fallback.source, "docs");
 
   const network = await collectLimits({
+    modelsUrl: "models",
     docsUrl: "docs",
     models,
     now: () => 2,
@@ -348,6 +391,7 @@ await (async () => {
   assert.equal(network.plans, null);
 
   const http = await collectLimits({
+    modelsUrl: "models",
     docsUrl: "docs",
     models,
     now: () => 3,
@@ -356,6 +400,7 @@ await (async () => {
   assert.equal(http.error, "http-503");
 
   const broken = await collectLimits({
+    modelsUrl: "models",
     docsUrl: "docs",
     models,
     now: () => 4,

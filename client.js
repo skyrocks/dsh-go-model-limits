@@ -64,34 +64,28 @@ window.__ModuleLoader__.load({
     const PLAN_ORDER = ["go", "go-plus", "go-teams"];
     const PLAN_LABELS = {"go": "Go", "go-plus": "Go Plus", "go-teams": "Go Teams"};
     /** 所有出现过的价格值（升序）；每个值在客户端有独立颜色。 */
-    const PRICE_ORDER = [15, 20, 25, 30, 35, 60, 65, 80, 90, 100, 105, 120, 180, 200, 240];
+    const PRICE_ORDER = [10, 15, 20, 25, 30, 35, 40, 60, 65, 80, 90, 100, 105, 120, 180, 200, 205, 240, 400];
     /** 兜底快照：Host 尚未返回线上数据时使用。 */
     const LIMITS = {
       "go": {
         "byId": {
-          "beam-free": {
-            "unlimited": true
-          },
-          "claude-haiku-5-5": {
-            "usd": 15
-          },
-          "crouton-alpha-free": {
-            "unlimited": true
+          "deepseek-v4.1-flash": {
+            "usd": 100
           },
           "deepseek-v4-pro": {
             "usd": 15
           },
-          "deepseek-v4.1-flash": {
-            "usd": 100
+          "glm-5.3": {
+            "usd": 200
           },
-          "gemini-4-argon": {
-            "usd": 30
+          "grok-4.7": {
+            "usd": 15
           },
-          "glm-5.2": {
+          "muse-spark-1.2-contributor": {
             "usd": 60
           },
-          "glm-5.3": {
-            "usd": 15
+          "muse-spark-1.3-contributor": {
+            "usd": 60
           },
           "glm-5.3-flash": {
             "usd": 60
@@ -102,32 +96,17 @@ window.__ModuleLoader__.load({
           "gpt-6-luna": {
             "usd": 15
           },
-          "grok-4.7": {
+          "claude-haiku-5-5": {
             "usd": 15
           },
           "hy3": {
             "usd": 60
           },
-          "hy4": {
-            "usd": 60
-          },
           "hy4-preview": {
             "usd": 30
           },
-          "iceman-contributor-free": {
-            "unlimited": true
-          },
-          "kimi-k2.7-code": {
-            "usd": 60
-          },
           "kimi-k3": {
             "usd": 15
-          },
-          "kimi-k3.1-pro": {
-            "usd": 15
-          },
-          "longcat-2.0": {
-            "usd": 60
           },
           "mimo-v2.6-flash": {
             "usd": 60
@@ -141,49 +120,79 @@ window.__ModuleLoader__.load({
           "minimax-m3.1-flash": {
             "usd": 20
           },
-          "muse-spark-1.2-contributor": {
-            "usd": 60
-          },
-          "muse-spark-1.3-contributor": {
-            "usd": 60
-          },
-          "qwen3.7-plus": {
-            "usd": 60
-          },
-          "qwen3.8-flash": {
-            "usd": 30
+          "beam-free": {
+            "unlimited": true
           },
           "qwen3.8-max": {
             "usd": 15
           },
-          "step-5-preview": {
+          "qwen3.8-flash": {
+            "usd": 30
+          },
+          "qwen3.7-plus": {
+            "usd": 60
+          },
+          "kimi-k3.1-pro": {
+            "usd": 60
+          },
+          "iceman-contributor-free": {
+            "unlimited": true
+          },
+          "gemini-4-argon": {
+            "usd": 30
+          },
+          "hy4": {
+            "usd": 60
+          },
+          "qwen4-max": {
             "usd": 15
+          },
+          "longcat-2.5": {
+            "usd": 60
+          },
+          "step-5": {
+            "usd": 15
+          },
+          "jev-1.14": {
+            "usd": 10
+          },
+          "gemini-decision-1": {
+            "usd": 10
+          },
+          "gpt-6-luna-decision": {
+            "usd": 10
+          },
+          "text-embedding-3-small": {
+            "usd": 10
+          },
+          "qwen3-embedding-8b": {
+            "usd": 10
+          },
+          "gemini-embedding-2": {
+            "usd": 10
+          },
+          "hy4-flash": {
+            "usd": 100
           }
         },
         "byName": {
-          "beam free": {
-            "unlimited": true
-          },
-          "claude haiku 5.5": {
-            "usd": 15
-          },
-          "crouton alpha free": {
-            "unlimited": true
+          "deepseek v4.1 flash 1017": {
+            "usd": 100
           },
           "deepseek v4 pro": {
             "usd": 15
           },
-          "deepseek v4.1 flash": {
-            "usd": 100
+          "glm 5.3": {
+            "usd": 200
           },
-          "gemini 4 argon": {
-            "usd": 30
+          "grok 4.7": {
+            "usd": 15
           },
-          "glm 5.2": {
+          "muse spark 1.2 contributor": {
             "usd": 60
           },
-          "glm 5.3": {
-            "usd": 15
+          "muse spark 1.3 contributor": {
+            "usd": 60
           },
           "glm 5.3 flash": {
             "usd": 60
@@ -194,37 +203,16 @@ window.__ModuleLoader__.load({
           "gpt 6 luna": {
             "usd": 15
           },
-          "grok 4.7": {
+          "claude haiku 5.5": {
             "usd": 15
           },
           "hy3": {
             "usd": 60
           },
-          "hy4": {
-            "usd": 60
-          },
           "hy4 preview": {
             "usd": 30
           },
-          "iceman contributor free": {
-            "unlimited": true
-          },
-          "kimi k2.7 code": {
-            "usd": 60
-          },
           "kimi k3": {
-            "usd": 15
-          },
-          "kimi k3.1 pro": {
-            "usd": 15
-          },
-          "longcat 2.0": {
-            "usd": 60
-          },
-          "mimo v2.5": {
-            "usd": 60
-          },
-          "mimo v2.5 pro": {
             "usd": 15
           },
           "mimo v2.6 flash": {
@@ -239,50 +227,80 @@ window.__ModuleLoader__.load({
           "minimax m3.1 flash": {
             "usd": 20
           },
-          "muse spark 1.2 contributor": {
-            "usd": 60
-          },
-          "muse spark 1.3 contributor": {
-            "usd": 60
-          },
-          "qwen3.7 plus": {
-            "usd": 60
-          },
-          "qwen3.8 flash": {
-            "usd": 30
+          "beam free": {
+            "unlimited": true
           },
           "qwen3.8 max": {
             "usd": 15
           },
-          "step 5 preview": {
+          "qwen3.8 flash": {
+            "usd": 30
+          },
+          "qwen3.7 plus": {
+            "usd": 60
+          },
+          "kimi k3.1 pro": {
+            "usd": 60
+          },
+          "iceman contributor free": {
+            "unlimited": true
+          },
+          "gemini 4 argon": {
+            "usd": 30
+          },
+          "hy4": {
+            "usd": 60
+          },
+          "qwen4 max": {
             "usd": 15
+          },
+          "longcat 2.5": {
+            "usd": 60
+          },
+          "step 5": {
+            "usd": 15
+          },
+          "jev 1.14": {
+            "usd": 10
+          },
+          "gemini decision 1": {
+            "usd": 10
+          },
+          "gpt 6 luna decision": {
+            "usd": 10
+          },
+          "text embedding 3 small": {
+            "usd": 10
+          },
+          "qwen3 embedding 8b": {
+            "usd": 10
+          },
+          "gemini embedding 2": {
+            "usd": 10
+          },
+          "hy4 flash": {
+            "usd": 100
           }
         }
       },
       "go-plus": {
         "byId": {
-          "beam-free": {
-            "unlimited": true
-          },
-          "claude-haiku-5-5": {
-            "usd": 60
-          },
-          "crouton-alpha-free": {
-            "unlimited": true
+          "deepseek-v4.1-flash": {
+            "usd": 200
           },
           "deepseek-v4-pro": {
             "usd": 60
           },
-          "deepseek-v4.1-flash": {
-            "usd": 200
+          "glm-5.3": {
+            "usd": 400
           },
-          "gemini-4-argon": {
+          "grok-4.7": {
+            "usd": 60
+          },
+          "muse-spark-1.2-contributor": {
             "usd": 120
           },
-          "glm-5.2": {
-            "usd": 180
-          },
-          "glm-5.3": {
+          "muse-spark-1.3-contributor": {
             "usd": 120
           },
           "glm-5.3-flash": {
@@ -294,32 +312,17 @@ window.__ModuleLoader__.load({
           "gpt-6-luna": {
             "usd": 60
           },
-          "grok-4.7": {
+          "claude-haiku-5-5": {
             "usd": 60
           },
           "hy3": {
             "usd": 240
           },
-          "hy4": {
-            "usd": 240
-          },
           "hy4-preview": {
             "usd": 120
           },
-          "iceman-contributor-free": {
-            "unlimited": true
-          },
-          "kimi-k2.7-code": {
-            "usd": 180
-          },
           "kimi-k3": {
             "usd": 60
-          },
-          "kimi-k3.1-pro": {
-            "usd": 60
-          },
-          "longcat-2.0": {
-            "usd": 240
           },
           "mimo-v2.6-flash": {
             "usd": 120
@@ -333,48 +336,78 @@ window.__ModuleLoader__.load({
           "minimax-m3.1-flash": {
             "usd": 80
           },
-          "muse-spark-1.2-contributor": {
-            "usd": 120
-          },
-          "muse-spark-1.3-contributor": {
-            "usd": 120
-          },
-          "qwen3.7-plus": {
-            "usd": 180
-          },
-          "qwen3.8-flash": {
-            "usd": 90
+          "beam-free": {
+            "unlimited": true
           },
           "qwen3.8-max": {
             "usd": 60
           },
-          "step-5-preview": {
+          "qwen3.8-flash": {
+            "usd": 90
+          },
+          "qwen3.7-plus": {
+            "usd": 180
+          },
+          "kimi-k3.1-pro": {
+            "usd": 120
+          },
+          "iceman-contributor-free": {
+            "unlimited": true
+          },
+          "gemini-4-argon": {
+            "usd": 120
+          },
+          "hy4": {
+            "usd": 240
+          },
+          "qwen4-max": {
             "usd": 60
+          },
+          "longcat-2.5": {
+            "usd": 240
+          },
+          "step-5": {
+            "usd": 60
+          },
+          "jev-1.14": {
+            "usd": 40
+          },
+          "gemini-decision-1": {
+            "usd": 40
+          },
+          "gpt-6-luna-decision": {
+            "usd": 40
+          },
+          "text-embedding-3-small": {
+            "usd": 40
+          },
+          "qwen3-embedding-8b": {
+            "usd": 40
+          },
+          "gemini-embedding-2": {
+            "usd": 40
+          },
+          "hy4-flash": {
+            "usd": 200
           }
         },
         "byName": {
-          "beam free": {
-            "unlimited": true
-          },
-          "claude haiku 5.5": {
-            "usd": 60
-          },
-          "crouton alpha free": {
-            "unlimited": true
+          "deepseek v4.1 flash 1017": {
+            "usd": 200
           },
           "deepseek v4 pro": {
             "usd": 60
           },
-          "deepseek v4.1 flash": {
-            "usd": 200
+          "glm 5.3": {
+            "usd": 400
           },
-          "gemini 4 argon": {
+          "grok 4.7": {
+            "usd": 60
+          },
+          "muse spark 1.2 contributor": {
             "usd": 120
           },
-          "glm 5.2": {
-            "usd": 180
-          },
-          "glm 5.3": {
+          "muse spark 1.3 contributor": {
             "usd": 120
           },
           "glm 5.3 flash": {
@@ -386,37 +419,16 @@ window.__ModuleLoader__.load({
           "gpt 6 luna": {
             "usd": 60
           },
-          "grok 4.7": {
+          "claude haiku 5.5": {
             "usd": 60
           },
           "hy3": {
             "usd": 240
           },
-          "hy4": {
-            "usd": 240
-          },
           "hy4 preview": {
             "usd": 120
           },
-          "iceman contributor free": {
-            "unlimited": true
-          },
-          "kimi k2.7 code": {
-            "usd": 180
-          },
           "kimi k3": {
-            "usd": 60
-          },
-          "kimi k3.1 pro": {
-            "usd": 60
-          },
-          "longcat 2.0": {
-            "usd": 240
-          },
-          "mimo v2.5": {
-            "usd": 120
-          },
-          "mimo v2.5 pro": {
             "usd": 60
           },
           "mimo v2.6 flash": {
@@ -431,51 +443,81 @@ window.__ModuleLoader__.load({
           "minimax m3.1 flash": {
             "usd": 80
           },
-          "muse spark 1.2 contributor": {
-            "usd": 120
-          },
-          "muse spark 1.3 contributor": {
-            "usd": 120
-          },
-          "qwen3.7 plus": {
-            "usd": 180
-          },
-          "qwen3.8 flash": {
-            "usd": 90
+          "beam free": {
+            "unlimited": true
           },
           "qwen3.8 max": {
             "usd": 60
           },
-          "step 5 preview": {
+          "qwen3.8 flash": {
+            "usd": 90
+          },
+          "qwen3.7 plus": {
+            "usd": 180
+          },
+          "kimi k3.1 pro": {
+            "usd": 120
+          },
+          "iceman contributor free": {
+            "unlimited": true
+          },
+          "gemini 4 argon": {
+            "usd": 120
+          },
+          "hy4": {
+            "usd": 240
+          },
+          "qwen4 max": {
             "usd": 60
+          },
+          "longcat 2.5": {
+            "usd": 240
+          },
+          "step 5": {
+            "usd": 60
+          },
+          "jev 1.14": {
+            "usd": 40
+          },
+          "gemini decision 1": {
+            "usd": 40
+          },
+          "gpt 6 luna decision": {
+            "usd": 40
+          },
+          "text embedding 3 small": {
+            "usd": 40
+          },
+          "qwen3 embedding 8b": {
+            "usd": 40
+          },
+          "gemini embedding 2": {
+            "usd": 40
+          },
+          "hy4 flash": {
+            "usd": 200
           }
         }
       },
       "go-teams": {
         "byId": {
-          "beam-free": {
-            "unlimited": true
-          },
-          "claude-haiku-5-5": {
-            "usd": 20
-          },
-          "crouton-alpha-free": {
-            "unlimited": true
+          "deepseek-v4.1-flash": {
+            "usd": 105
           },
           "deepseek-v4-pro": {
             "usd": 20
           },
-          "deepseek-v4.1-flash": {
-            "usd": 105
+          "glm-5.3": {
+            "usd": 205
           },
-          "gemini-4-argon": {
-            "usd": 35
+          "grok-4.7": {
+            "usd": 20
           },
-          "glm-5.2": {
+          "muse-spark-1.2-contributor": {
             "usd": 65
           },
-          "glm-5.3": {
-            "usd": 20
+          "muse-spark-1.3-contributor": {
+            "usd": 65
           },
           "glm-5.3-flash": {
             "usd": 65
@@ -486,32 +528,17 @@ window.__ModuleLoader__.load({
           "gpt-6-luna": {
             "usd": 20
           },
-          "grok-4.7": {
+          "claude-haiku-5-5": {
             "usd": 20
           },
           "hy3": {
             "usd": 65
           },
-          "hy4": {
-            "usd": 65
-          },
           "hy4-preview": {
             "usd": 35
           },
-          "iceman-contributor-free": {
-            "unlimited": true
-          },
-          "kimi-k2.7-code": {
-            "usd": 65
-          },
           "kimi-k3": {
             "usd": 20
-          },
-          "kimi-k3.1-pro": {
-            "usd": 20
-          },
-          "longcat-2.0": {
-            "usd": 65
           },
           "mimo-v2.6-flash": {
             "usd": 65
@@ -525,49 +552,79 @@ window.__ModuleLoader__.load({
           "minimax-m3.1-flash": {
             "usd": 25
           },
-          "muse-spark-1.2-contributor": {
-            "usd": 65
-          },
-          "muse-spark-1.3-contributor": {
-            "usd": 65
-          },
-          "qwen3.7-plus": {
-            "usd": 65
-          },
-          "qwen3.8-flash": {
-            "usd": 35
+          "beam-free": {
+            "unlimited": true
           },
           "qwen3.8-max": {
             "usd": 20
           },
-          "step-5-preview": {
+          "qwen3.8-flash": {
+            "usd": 35
+          },
+          "qwen3.7-plus": {
+            "usd": 65
+          },
+          "kimi-k3.1-pro": {
+            "usd": 65
+          },
+          "iceman-contributor-free": {
+            "unlimited": true
+          },
+          "gemini-4-argon": {
+            "usd": 35
+          },
+          "hy4": {
+            "usd": 65
+          },
+          "qwen4-max": {
             "usd": 20
+          },
+          "longcat-2.5": {
+            "usd": 65
+          },
+          "step-5": {
+            "usd": 20
+          },
+          "jev-1.14": {
+            "usd": 15
+          },
+          "gemini-decision-1": {
+            "usd": 15
+          },
+          "gpt-6-luna-decision": {
+            "usd": 15
+          },
+          "text-embedding-3-small": {
+            "usd": 15
+          },
+          "qwen3-embedding-8b": {
+            "usd": 15
+          },
+          "gemini-embedding-2": {
+            "usd": 15
+          },
+          "hy4-flash": {
+            "usd": 105
           }
         },
         "byName": {
-          "beam free": {
-            "unlimited": true
-          },
-          "claude haiku 5.5": {
-            "usd": 20
-          },
-          "crouton alpha free": {
-            "unlimited": true
+          "deepseek v4.1 flash 1017": {
+            "usd": 105
           },
           "deepseek v4 pro": {
             "usd": 20
           },
-          "deepseek v4.1 flash": {
-            "usd": 105
+          "glm 5.3": {
+            "usd": 205
           },
-          "gemini 4 argon": {
-            "usd": 35
+          "grok 4.7": {
+            "usd": 20
           },
-          "glm 5.2": {
+          "muse spark 1.2 contributor": {
             "usd": 65
           },
-          "glm 5.3": {
-            "usd": 20
+          "muse spark 1.3 contributor": {
+            "usd": 65
           },
           "glm 5.3 flash": {
             "usd": 65
@@ -578,37 +635,16 @@ window.__ModuleLoader__.load({
           "gpt 6 luna": {
             "usd": 20
           },
-          "grok 4.7": {
+          "claude haiku 5.5": {
             "usd": 20
           },
           "hy3": {
             "usd": 65
           },
-          "hy4": {
-            "usd": 65
-          },
           "hy4 preview": {
             "usd": 35
           },
-          "iceman contributor free": {
-            "unlimited": true
-          },
-          "kimi k2.7 code": {
-            "usd": 65
-          },
           "kimi k3": {
-            "usd": 20
-          },
-          "kimi k3.1 pro": {
-            "usd": 20
-          },
-          "longcat 2.0": {
-            "usd": 65
-          },
-          "mimo v2.5": {
-            "usd": 65
-          },
-          "mimo v2.5 pro": {
             "usd": 20
           },
           "mimo v2.6 flash": {
@@ -623,23 +659,59 @@ window.__ModuleLoader__.load({
           "minimax m3.1 flash": {
             "usd": 25
           },
-          "muse spark 1.2 contributor": {
-            "usd": 65
-          },
-          "muse spark 1.3 contributor": {
-            "usd": 65
-          },
-          "qwen3.7 plus": {
-            "usd": 65
-          },
-          "qwen3.8 flash": {
-            "usd": 35
+          "beam free": {
+            "unlimited": true
           },
           "qwen3.8 max": {
             "usd": 20
           },
-          "step 5 preview": {
+          "qwen3.8 flash": {
+            "usd": 35
+          },
+          "qwen3.7 plus": {
+            "usd": 65
+          },
+          "kimi k3.1 pro": {
+            "usd": 65
+          },
+          "iceman contributor free": {
+            "unlimited": true
+          },
+          "gemini 4 argon": {
+            "usd": 35
+          },
+          "hy4": {
+            "usd": 65
+          },
+          "qwen4 max": {
             "usd": 20
+          },
+          "longcat 2.5": {
+            "usd": 65
+          },
+          "step 5": {
+            "usd": 20
+          },
+          "jev 1.14": {
+            "usd": 15
+          },
+          "gemini decision 1": {
+            "usd": 15
+          },
+          "gpt 6 luna decision": {
+            "usd": 15
+          },
+          "text embedding 3 small": {
+            "usd": 15
+          },
+          "qwen3 embedding 8b": {
+            "usd": 15
+          },
+          "gemini embedding 2": {
+            "usd": 15
+          },
+          "hy4 flash": {
+            "usd": 105
           }
         }
       }
@@ -647,28 +719,32 @@ window.__ModuleLoader__.load({
     const LIMITS_META = {
       "source": "https://opencode.ai/docs/console/go.md",
       "modelsSource": "https://opencode.ai/inference/go/v1/models",
-      "generatedAt": "2026-11-09T03:28:17.466Z"
+      "generatedAt": "2026-12-01T09:36:52.683Z"
     };
     // <<< generated:limits
 
     // 每个价格值一种颜色，顺序与 generated 区块的 PRICE_ORDER 一致。
     // 15 个已知价格覆盖 Go / Go Plus / Go Teams 的全部档位；未知新价格回退到按值散列的色相。
     const PRICE_PALETTE = [
+      { light: "#64748b", dark: "#cbd5e1" }, // 10
       { light: "#d1242f", dark: "#ff7b72" }, // 15
-      { light: "#c2410c", dark: "#fdba74" }, // 20
-      { light: "#0f766e", dark: "#5eead4" }, // 25
+      { light: "#0f766e", dark: "#5eead4" }, // 20
+      { light: "#b45309", dark: "#fbbf24" }, // 25
       { light: "#a21caf", dark: "#f0abfc" }, // 30
-      { light: "#7e22ce", dark: "#d8b4fe" }, // 35
+      { light: "#7c3aed", dark: "#c4b5fd" }, // 35
+      { light: "#be185d", dark: "#f9a8d4" }, // 40
       { light: "#2563eb", dark: "#93c5fd" }, // 60
-      { light: "#0e7490", dark: "#67e8f9" }, // 65
-      { light: "#4338ca", dark: "#a5b4fc" }, // 80
-      { light: "#b91c1c", dark: "#fca5a5" }, // 90
+      { light: "#0891b2", dark: "#67e8f9" }, // 65
+      { light: "#4d7c0f", dark: "#bef264" }, // 80
+      { light: "#ca8a04", dark: "#fde047" }, // 90
       { light: "#047857", dark: "#6ee7b7" }, // 100
-      { light: "#be123c", dark: "#fda4af" }, // 105
-      { light: "#0369a1", dark: "#7dd3fc" }, // 120
-      { light: "#4d7c0f", dark: "#bef264" }, // 180
-      { light: "#6d28d9", dark: "#c4b5fd" }, // 200
-      { light: "#a16207", dark: "#fde047" }, // 240
+      { light: "#1e3a8a", dark: "#a5b4fc" }, // 105
+      { light: "#9f1239", dark: "#fda4af" }, // 120
+      { light: "#86198f", dark: "#e879f9" }, // 180
+      { light: "#7c2d12", dark: "#fdba74" }, // 200
+      { light: "#0c4a6e", dark: "#7dd3fc" }, // 205
+      { light: "#5b21b6", dark: "#d8b4fe" }, // 240
+      { light: "#57534e", dark: "#d6d3d1" }, // 400
     ];
 
     const DICT = {

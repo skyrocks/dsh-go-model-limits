@@ -1,6 +1,10 @@
-// 纯函数：把 OpenCode 官方文档的 Go 价格表解析成“模型 → 月度额度”。
+// 纯函数：把 OpenCode 官方的模型接口 / 文档价格表解析成“模型 → 月度额度”。
 // 构建脚本（scripts/sync-limits.mjs）、Host 半（index.js）和测试共用同一份逻辑，
 // 避免线上解析与内嵌快照漂移。
+//
+// 主数据源是 `https://opencode.ai/inference/go/v1/models` 里每个模型的
+// `go.monthly_usage`（{ go, "go-plus", "go-teams" }）；2026-12 起官方把额度
+// 从文档表格挪到了接口，文档解析只作为兜底。
 
 /** 三档套餐，顺序与文档 PlanTabs 一致。 */
 export const PLAN_ORDER = ["go", "go-plus", "go-teams"];
@@ -122,6 +126,48 @@ export function mapLimits(plans, models) {
 }
 
 /**
+ * 解析模型接口返回体：每个模型带 `go.monthly_usage`。
+ * `monthly_usage: null` 表示免费/不限量模型。
+ * @param {unknown} body `/inference/go/v1/models` 的 JSON
+ * @returns {{plans: Record<string, {byId: Record<string, object>, byName: Record<string, object>}>}|null}
+ */
+export function parseModelsUsage(body) {
+  const list = Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : null;
+  if (list === null) return null;
+  /** @type {Record<string, {byId: Record<string, object>, byName: Record<string, object>}>} */
+  const plans = {};
+  for (const plan of PLAN_ORDER) plans[plan] = { byId: {}, byName: {} };
+  let seen = 0;
+  for (const model of list) {
+    if (model === null || typeof model !== "object") continue;
+    const id = typeof model.id === "string" ? model.id : "";
+    if (id === "") continue;
+    const usage = model.go?.monthly_usage ?? null;
+    const name = typeof model.name === "string" ? normalizeName(model.name) : "";
+    if (usage === null || typeof usage !== "object") {
+      // 免费模型：三个套餐都给 unlimited。
+      for (const plan of PLAN_ORDER) {
+        plans[plan].byId[id] = { unlimited: true };
+        if (name !== "") plans[plan].byName[name] = { unlimited: true };
+      }
+      seen += 1;
+      continue;
+    }
+    let matched = false;
+    for (const plan of PLAN_ORDER) {
+      const usd = Number(usage[plan]);
+      if (!Number.isFinite(usd)) continue;
+      matched = true;
+      plans[plan].byId[id] = { usd };
+      if (name !== "") plans[plan].byName[name] = { usd };
+    }
+    if (matched) seen += 1;
+  }
+  if (seen === 0) return null;
+  return { plans };
+}
+
+/**
  * 抓取并解析官方文档，返回与 Remote 结果一致的结构。
  * Host 半只负责取当前模型目录并调用这里；测试可以注入 fetchImpl。
  * @param {{docsUrl?: string, timeoutMs?: number, models?: Array<{id: string, name: string}>, fetchImpl?: typeof fetch, now?: () => number}} options
@@ -131,12 +177,31 @@ export async function collectLimits(options = {}) {
   const docsUrl = typeof options.docsUrl === "string" && options.docsUrl !== ""
     ? options.docsUrl
     : "https://opencode.ai/docs/console/go.md";
+  const modelsUrl = typeof options.modelsUrl === "string" && options.modelsUrl !== ""
+    ? options.modelsUrl
+    : "https://opencode.ai/inference/go/v1/models";
   const timeoutMs = typeof options.timeoutMs === "number" && Number.isFinite(options.timeoutMs) && options.timeoutMs > 0
     ? options.timeoutMs
     : 15000;
   const models = Array.isArray(options.models) ? options.models : [];
   const fetchImpl = typeof options.fetchImpl === "function" ? options.fetchImpl : fetch;
   const now = typeof options.now === "function" ? options.now : Date.now;
+  // 主源：模型接口的 go.monthly_usage。
+  try {
+    const apiResponse = await fetchImpl(modelsUrl, {
+      headers: { Accept: "application/json", "User-Agent": "dsh-go-model-limits" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (apiResponse.ok) {
+      const parsedApi = parseModelsUsage(JSON.parse(await apiResponse.text()));
+      if (parsedApi !== null) {
+        return { fetchedAt: now(), source: modelsUrl, error: null, plans: parsedApi.plans };
+      }
+    }
+  } catch {
+    // 接口不可用：退到文档解析。
+  }
+
   let response;
   try {
     response = await fetchImpl(docsUrl, {

@@ -4,6 +4,7 @@
     - id: go-model-limits
       name: "@skyrocks/dsh-go-model-limits"
       config:
+        modelsUrl: https://opencode.ai/inference/go/v1/models
         docsUrl: https://opencode.ai/docs/console/go.md
         timeoutMs: 15000
         cacheMs: 21600000

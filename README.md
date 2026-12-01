@@ -32,8 +32,8 @@
 - **每个价格值一种颜色**：`$15`、`$30`、`$60`、`$100` … 各自独立配色，不按区间合并；`无限` 用渐变。
 - **只影响 GO 分组**：标签只出现在 `opencode-go` 的模型行；官方账户、其他 provider 的名字和 badge 原样保留。
 - **悬浮看三档**：Go / Go Plus / Go Teams 的额度一起列出，换套餐时不用重新查文档。
-- **自动跟进官方调整**：Host 启动后抓官方文档，缓存 6 小时；抓不到时用上次数据或内置快照。
-- **零运行时依赖**：没有 npm 依赖、没有 API Key、没有原生模块；唯一的网络请求是 Host 抓公开文档。
+- **自动跟进官方调整**：Host 启动后抓官方模型接口，缓存 6 小时；抓不到时用上次数据或内置快照。
+- **零运行时依赖**：没有 npm 依赖、没有 API Key、没有原生模块；唯一的网络请求是 Host 抓公开接口。
 - **不抢别的插件**：与 `dsh-go-quota`（输入框下的用量条）并存，互不影响。
 - **只读展示**：不修改模型目录、不拦截选择、不写入任何配置。
 
@@ -106,19 +106,21 @@ dsh plugin --profile desktop add /Users/you/dsh-go-model-limits
 
 ## 数据从哪来
 
-额度来自 OpenCode 官方文档的 Go 价格表：
+额度来自 OpenCode 官方的模型接口：
 
-- 文档：`https://opencode.ai/docs/console/go.md`（三张表：Go / Go Plus / Go Teams）
+- 主源：`https://opencode.ai/inference/go/v1/models`，每个模型的 `go.monthly_usage`
+  （`{ "go": 100, "go-plus": 200, "go-teams": 105 }`；`null` 表示免费/不限量）
+- 兜底：`https://opencode.ai/docs/console/go.md`（旧版文档表格，官方改版后已无额度列）
 - 模型 id：`https://opencode.ai/inference/go/v1/models`
 
-**运行时自动刷新**：Host 在插件加载后（客户端首次读取时）抓一次文档，缓存 6 小时；缓存过期后下一次读取会重新抓取。
-文档页没有 CORS，所以由 Host 抓，浏览器不直接访问。抓取失败时保留上一次成功的数据；
+**运行时自动刷新**：Host 在插件加载后（客户端首次读取时）抓一次接口，缓存 6 小时；缓存过期后下一次读取会重新抓取。
+接口和文档页都没有 CORS，所以由 Host 抓，浏览器不直接访问。抓取失败时保留上一次成功的数据；
 首次安装或离线时，用 `client.js` 里内嵌的快照兜底。
 
 发布前刷新兜底快照（不是运行时数据）：
 
 ```sh
-npm run sync     # 抓线上文档 + 模型列表，重写 client.js 的 generated 区块
+npm run sync     # 抓线上模型接口 + 文档兜底，重写 client.js 的 generated 区块
 npm test         # 解析、映射、组件渲染、Host codec、manifest 自检
 npm run check    # 只对比线上数据，不写文件
 ```
@@ -146,7 +148,7 @@ npm run check    # 只对比线上数据，不写文件
   `label: model.name`，没有 slot 扩展点；要覆盖只能改 DSH 核心或上游 PR。
 - **只显示上限，不显示已用/剩余。** OpenCode 的 usage 接口只返回账户级百分比，
   没有按模型的用量数据。
-- **额度是美元金额，不是 token 数。** 与官方文档的 “Monthly limit” 列一致。
+- **额度是美元金额，不是 token 数。** 与官方接口的 `monthly_usage` 一致。
 - **额度可能变化。** 官方调整后，Host 最长 6 小时跟进；抓取失败时继续用上次成功数据或内置快照。
 - **依赖 DSH 的 slot 契约。** 插件使用 `conversation.input.model.label`
   （single / session / inline）；core 若调整该契约，需要跟进升级。
@@ -173,7 +175,7 @@ npm run check    # 只对比线上数据，不写文件
 
 **标签数字和官网不一致？**
 
-先看悬浮提示：`实时` 表示来自线上文档；`刷新失败` 表示 Host 抓取失败，正在用上次数据；
+先看悬浮提示：`实时` 表示来自线上接口；`刷新失败` 表示 Host 抓取失败，正在用上次数据；
 `内置快照` 表示还没拿到过线上数据。可以重启 DSH 触发一次抓取，或检查网络是否能访问
 `opencode.ai`。
 
@@ -200,10 +202,10 @@ dsh plugin --profile desktop add /absolute/path/to/dsh-go-model-limits
 
 ```text
 client.js                 # 浏览器半：注册 slot、订阅 Host 数据、渲染标签
-index.js                  # Host 半：抓文档、缓存、通过 Remote 下发
-limits.js                 # 文档解析与名称映射（Host / 构建脚本共用）
+index.js                  # Host 半：抓接口、缓存、通过 Remote 下发
+limits.js                 # 接口/文档解析（Host / 构建脚本共用）
 typert.host.js            # Remote 结果 codec
-scripts/sync-limits.mjs   # 文档 → generated 兜底快照
+scripts/sync-limits.mjs   # 线上接口 → generated 快照
 test/smoke.mjs            # 解析 / 映射 / 组件渲染
 test/manifest.mjs         # 发布清单自检
 docs/preview-*.svg|png    # README 示意图

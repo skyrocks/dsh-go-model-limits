@@ -1,20 +1,24 @@
-// Host 半：抓取 OpenCode 官方 Go 价格文档，解析出每模型 Monthly limit，
-// 再用当前 DSH 的 opencode-go 模型目录把名称映射成模型 id，通过 Remote 下发给客户端。
+// Host 半：抓取 OpenCode 官方的每模型月度额度，通过 Remote 下发给客户端。
 //
-// 为什么在 Host 抓：文档页没有 CORS，浏览器不能直接 fetch；Host 抓完缓存，
-// 客户端只在首次打开和数据过期时读一次。文档是公开页面，不需要 API Key。
+// 主数据源是模型接口 `https://opencode.ai/inference/go/v1/models` 的
+// `go.monthly_usage`；官方文档解析作为兜底（文档表格已改版，不再有额度列）。
+//
+// 为什么在 Host 抓：接口与文档页都不带 CORS，浏览器不能直接 fetch；Host 抓完缓存，
+// 客户端只在首次打开和数据过期时读一次。都是公开页面，不需要 API Key。
 //
 // 缓存默认 6 小时；抓取失败时返回旧缓存（客户端继续显示旧数据 / 内置快照）。
 import z from "@deepseek-ai/schemastery";
 import { TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 import { collectLimits } from "./limits.js";
 
+const DEFAULT_MODELS_URL = "https://opencode.ai/inference/go/v1/models";
 const DEFAULT_DOCS_URL = "https://opencode.ai/docs/console/go.md";
 const DEFAULT_TIMEOUT_MS = 15000;
 const DEFAULT_CACHE_MS = 6 * 60 * 60 * 1000;
 const GO_PROVIDER = "opencode-go";
 
 export const Config = z.object({
+  modelsUrl: z.string().default(DEFAULT_MODELS_URL),
   docsUrl: z.string().default(DEFAULT_DOCS_URL),
   timeoutMs: z.number().default(DEFAULT_TIMEOUT_MS),
   cacheMs: z.number().default(DEFAULT_CACHE_MS),
@@ -82,6 +86,9 @@ export class GoModelLimitsGateway extends TypertRemoteService {
   }
 
   async collect() {
+    const modelsUrl = typeof this.config.modelsUrl === "string" && this.config.modelsUrl !== ""
+      ? this.config.modelsUrl
+      : DEFAULT_MODELS_URL;
     const docsUrl = typeof this.config.docsUrl === "string" && this.config.docsUrl !== ""
       ? this.config.docsUrl
       : DEFAULT_DOCS_URL;
@@ -94,6 +101,7 @@ export class GoModelLimitsGateway extends TypertRemoteService {
       models = [];
     }
     return collectLimits({
+      modelsUrl,
       docsUrl,
       timeoutMs,
       models: Array.isArray(models) ? models : [],

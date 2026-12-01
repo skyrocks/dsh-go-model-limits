@@ -115,7 +115,9 @@ The hover tooltip always lists all three plans; the default only chooses which n
 
 The limits come from the official OpenCode Go pricing docs:
 
-- Docs: `https://opencode.ai/docs/console/go.md` (three tables: Go / Go Plus / Go Teams)
+- Primary source: `https://opencode.ai/inference/go/v1/models` — each model's `go.monthly_usage`
+  (`{ "go": 100, "go-plus": 200, "go-teams": 105 }`; `null` means free / unlimited)
+- Fallback: `https://opencode.ai/docs/console/go.md` (the legacy table, which no longer lists limits)
 - Model ids: `https://opencode.ai/inference/go/v1/models`
 
 **Runtime refresh**: the host fetches the docs when the plugin loads and caches them for 6 hours; an expired

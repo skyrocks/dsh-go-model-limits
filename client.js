@@ -773,6 +773,8 @@ window.__ModuleLoader__.load({
       "@media (prefers-color-scheme:dark){.dsh-gml-limit{color:var(--dsh-gml-c-dark,#cbd5e1);background:color-mix(in srgb,var(--dsh-gml-c-dark,#cbd5e1) 20%,transparent);}}",
       ".dsh-gml-limit[data-kind=\"unlimited\"]{color:#4c1d95;background:linear-gradient(90deg,rgba(244,114,182,.20),rgba(96,165,250,.20),rgba(52,211,153,.20));}",
       "@media (prefers-color-scheme:dark){.dsh-gml-limit[data-kind=\"unlimited\"]{color:#ede9fe;}}",
+      ".dsh-gml-provider{color:var(--dsw-alias-label-tertiary,#8b8f96)}",
+      ".dsh-gml-sep{margin:0 5px;color:var(--dsw-alias-label-quaternary,#b0b3b8)}",
       ".dsh-gml-badge{display:inline-block;margin:0 2px;padding:0 4px;border-radius:4px;font-size:10px;line-height:14px;vertical-align:1px;white-space:nowrap;color:var(--dsw-alias-label-secondary,#6b7280);background:var(--dsw-alias-bg-module-platform,rgba(127,127,127,.12));border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.2));}",
     ].join("");
 
@@ -942,6 +944,21 @@ window.__ModuleLoader__.load({
       if (badge !== null && placement === "trigger") {
         children.push(badge, " ");
       }
+      // trigger 和根菜单的当前值画成「供应商 · 模型名」，与 dsh-model-provider-label 一致；
+      // option 行按供应商分组、标题已写明供应商，只画模型名。
+      if (placement !== "option") {
+        const providerName = provider !== null && provider !== undefined
+          ? typeof provider.name === "string" && provider.name.length > 0
+            ? provider.name
+            : provider.id
+          : "";
+        if (typeof providerName === "string" && providerName.length > 0) {
+          children.push(
+            React.createElement("span", { className: "dsh-gml-provider", key: "provider" }, providerName),
+            React.createElement("span", { className: "dsh-gml-sep", key: "sep", "aria-hidden": "true" }, "·"),
+          );
+        }
+      }
       children.push(React.createElement("span", { className: "dsh-gml-name", key: "name" }, model.name));
       if (badge !== null && placement !== "trigger") {
         children.push(" ", badge);
@@ -1027,7 +1044,7 @@ window.__ModuleLoader__.load({
       }, "go-model-limits: style");
       slots.inject("conversation.input.model.label", () =>
         slots.register(
-          { name: "conversation.input.model.label", locale: NS },
+          { name: "conversation.input.model.label", locale: NS, priority: 0 },
           ModelLabel,
         ),
       );

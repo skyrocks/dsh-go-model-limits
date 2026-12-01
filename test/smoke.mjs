@@ -299,7 +299,10 @@ test("保留模型 badge 的默认位置", () => {
     model: { id: "deepseek-chat", name: "DeepSeek Chat", badge: { tone: "info", text: "新" } },
   };
   assert.equal(textOf(render({ ...props, placement: "option" })), "DeepSeek Chat 新");
-  assert.equal(textOf(render({ ...props, placement: "trigger" })), "新 DeepSeek Chat");
+  // trigger 现在自己画「供应商 · 模型名」（额度插件优先级低于 provider-label，
+  // 两个都启用时由本插件接管；只装本插件时同样要显示供应商）。
+  assert.equal(textOf(render({ ...props, placement: "trigger" })), "新 DeepSeek·DeepSeek Chat");
+  assert.equal(textOf(render({ ...props, placement: "root" })), "DeepSeek·DeepSeek Chat 新");
 });
 
 // ------------------------------------------------------------ Host / 运行时

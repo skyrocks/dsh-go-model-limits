@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6
+
+- 输入框的模型按钮加画供应商：变成 `供应商 · 模型名`（供应商用 `--dsw-alias-label-tertiary` 淡化一档），
+  与 `dsh-model-provider-label` 的样式一致，只装本插件时也不会丢供应商信息。
+- 明确 priority：本插件注册 `priority: 0`，`dsh-model-provider-label` 改为 `priority: 10`。
+  宿主 single 槽的规则是「最小 priority 渲染」，两个都装时由本插件接管（额度 + 供应商都显示），
+  只装 provider-label 时它照旧生效；同 priority 才会抛 already has a registration。
+
 ## 0.1.5
 
 - 换数据源：OpenCode 把每模型月度额度从文档表格挪进了模型接口
